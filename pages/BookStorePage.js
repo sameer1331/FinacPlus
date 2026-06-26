@@ -1,31 +1,26 @@
 
-export class BookStorePage {
+class BookStorePage {
 
     constructor(page) {
-
         this.page = page;
-
-        this.searchBox = '#searchBox';
-        this.bookRows = '.rt-tr-group';
+        this.searchBox = page.getByRole('textbox', { name: 'Type to search' });
     }
 
     async searchBook(bookName) {
-        await this.page.fill(this.searchBox, bookName);
+        await this.searchBox.fill(bookName);
     }
 
     async getBookDetails(bookName) {
+        const bookRow = this.page.locator('tr', { hasText: bookName }).first();
 
-        const row = this.page.locator(this.bookRows)
-            .filter({ hasText: bookName });
+        if (await bookRow.count() === 0) {
+            throw new Error(`Book row not found for "${bookName}"`);
+        }
 
-        const title =
-            await row.locator('a').textContent();
-
-        const author =
-            await row.locator('div').nth(3).textContent();
-
-        const publisher =
-            await row.locator('div').nth(4).textContent();
+        const cells = bookRow.locator('td');
+        const title = await cells.nth(1).innerText();
+        const author = await cells.nth(2).innerText();
+        const publisher = await cells.nth(3).innerText();
 
         return {
             title,
@@ -34,4 +29,5 @@ export class BookStorePage {
         };
     }
 }
-    
+
+module.exports = BookStorePage;

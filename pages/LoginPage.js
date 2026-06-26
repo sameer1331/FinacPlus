@@ -1,24 +1,28 @@
 
- export class LoginPage {
+class LoginPage {
 
     constructor(page) {
         this.page = page;
+        this.username = page.getByRole('textbox', { name: 'UserName' });
+        this.password = page.getByRole('textbox', { name: 'Password' });
+        this.loginBtn = page.getByRole('button', { name: 'Login' });
+        this.userLabel = page.locator('#userName-value');
+    }
 
-        this.username = '#userName';
-        this.password = '#password';
-        this.loginBtn = '#login';
-        this.logoutBtn = '#submit';
-        this.userLabel = '#userName-value';
+    async navigateToLoginPage() {
+        await this.page.getByRole('link', { name: 'Book Store Application' }).click();
+        await this.page.getByRole('button', { name: 'Login' }).click();
     }
 
     async login(username, password) {
-
-        await this.page.fill(this.username, username);
-        await this.page.fill(this.password, password);
-        await this.page.click(this.loginBtn);
+        await this.username.fill(username);
+        await this.password.fill(password);
+        await this.loginBtn.click();
     }
 
     async getLoggedInUser() {
-        return await this.page.textContent(this.userLabel);
+        return await this.userLabel.textContent();
     }
 }
+
+module.exports = LoginPage;
